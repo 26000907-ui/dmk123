@@ -172,6 +172,108 @@
       footer { background: #fff !important; color: #000 !important; border-top: 1px solid #ccc; }
       footer h4, footer p { color: #000 !important; }
     }
+
+    /* Lightbox xem ảnh phong cách VnExpress */
+    .media-card img {
+      cursor: zoom-in;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .media-card img:hover {
+      transform: scale(1.015);
+      box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.18);
+    }
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(6px);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      user-select: none;
+    }
+    .lightbox-overlay.open { display: flex; }
+    .lightbox-topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 56px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 10001;
+    }
+    .lightbox-counter { font-size: 0.9rem; font-weight: 600; color: #cbd5e1; }
+    .lightbox-actions { display: flex; align-items: center; gap: 10px; }
+    .lb-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .lb-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    .lightbox-stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      margin: 56px 0 52px;
+    }
+    .lightbox-stage img {
+      max-width: 92vw;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 8px;
+      transition: transform 0.2s ease;
+      cursor: zoom-in;
+      transform-origin: center center;
+      background: #fff;
+    }
+    .lightbox-stage img.zoomed {
+      cursor: zoom-out;
+      max-width: none;
+      max-height: none;
+    }
+    .lightbox-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 1.4rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      z-index: 10001;
+    }
+    .lightbox-nav:hover { background: rgba(255, 255, 255, 0.3); }
+    .lightbox-prev { left: 16px; }
+    .lightbox-next { right: 16px; }
+    .lightbox-caption {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      padding: 14px 24px;
+      text-align: center;
+      color: #e2e8f0;
+      font-size: 0.92rem;
+      background: rgba(15, 23, 42, 0.78);
+      z-index: 10001;
+    }
   </style>
 </head>
 <body class="">
@@ -204,7 +306,7 @@
             <div><strong>Mục tiêu Portfolio:</strong> <span data-edit="">Lưu trữ quá trình học tập, đồ án mà mình đã thực hiện xuyên suốt môn học.</span></div>
           </div>
           <div class="hero-cta">
-            <a href="#du-an" class="btn btn-blue">Xem 6 dự án ↓</a>
+            <a href="#du-an" class="btn btn-blue">Xem dự án ↓</a>
             <button class="btn btn-ghost" onclick="openView('summary')">Trang Tổng kết</button>
           </div>
         </div>
@@ -838,7 +940,7 @@
   <section id="view-summary" class="view">
     <div class="wrap subpage">
       <button class="back-btn" onclick="openView('home')">← Quay lại Trang chủ</button>
-      <div class="subpage-tag">Tổng kết học phần</div>
+      <div class="subpage-tag">Tổng kết học phần </div>
       <h1>Tổng kết Hành trình &amp; Đánh giá Bản thân</h1>
       <div class="block soft-box" data-edit="">
         <h3>1. Trải nghiệm &amp; Năng lực cốt lõi</h3>
@@ -882,21 +984,164 @@
   </footer>
 
   <script>
-    function openView(id) {
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.getElementById('view-' + id).classList.add('active');
-      document.querySelectorAll('.nav-menu a').forEach(a => a.classList.remove('active'));
-      if (id === 'home') document.getElementById('nav-home').classList.add('active');
-      else if (id === 'video') document.getElementById('nav-vid').classList.add('active');
-      else if (id === 'summary') document.getElementById('nav-sum').classList.add('active');
-      else document.getElementById('nav-proj').classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    function goProjects() {
-      openView('home');
-      setTimeout(() => document.getElementById('du-an').scrollIntoView({ behavior: 'smooth' }), 80);
+    ), 80);
     }
 </script>
 
 
+
+  <!-- LIGHTBOX XEM ẢNH PHÓNG TO -->
+  <div id="lightbox" class="lightbox-overlay" onclick="if(event.target===this) closeLightbox()">
+    <div class="lightbox-topbar">
+      <div id="lb-counter" class="lightbox-counter">1 / 1</div>
+      <div class="lightbox-actions">
+        <button class="lb-btn" onclick="zoomLightbox(0.35)" title="Phóng to">+</button>
+        <button class="lb-btn" onclick="zoomLightbox(-0.35)" title="Thu nhỏ">−</button>
+        <button class="lb-btn" onclick="resetZoomLightbox()" title="Mặc định">100%</button>
+        <button class="lb-btn" onclick="closeLightbox()" title="Đóng (Esc)">✕ Đóng</button>
+      </div>
+    </div>
+    <button class="lightbox-nav lightbox-prev" onclick="navLightbox(-1)" aria-label="Ảnh trước">‹</button>
+    <div class="lightbox-stage" onclick="if(event.target===this) closeLightbox()">
+      <img id="lb-img" src="" alt="" onclick="toggleZoomLightbox(event)">
+    </div>
+    <button class="lightbox-nav lightbox-next" onclick="navLightbox(1)" aria-label="Ảnh sau">›</button>
+    <div id="lb-caption" class="lightbox-caption"></div>
+  </div>
+
+  <script>
+    // 1. Điều hướng trang có hỗ trợ nút Back / Forward của trình duyệt
+    function renderView(id) {
+      const target = document.getElementById('view-' + id) ? id : 'home';
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + target).classList.add('active');
+      document.querySelectorAll('.nav-menu a').forEach(a => a.classList.remove('active'));
+      if (target === 'home') document.getElementById('nav-home')?.classList.add('active');
+      else if (target === 'summary') document.getElementById('nav-sum')?.classList.add('active');
+      else if (target === 'video') document.getElementById('nav-vid')?.classList.add('active');
+      else document.getElementById('nav-proj')?.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openView(id, push = true) {
+      const target = document.getElementById('view-' + id) ? id : 'home';
+      renderView(target);
+      if (push) {
+        const newHash = target === 'home' ? '#home' : '#' + target;
+        if (location.hash !== newHash) {
+          history.pushState({ view: target }, '', newHash);
+        }
+      }
+    }
+
+    function goProjects() {
+      openView('home', true);
+      setTimeout(() => {
+        document.getElementById('du-an')?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    }
+
+    window.addEventListener('popstate', () => {
+      const id = (location.hash || '#home').replace('#', '');
+      if (id === 'du-an') {
+        renderView('home');
+        setTimeout(() => document.getElementById('du-an')?.scrollIntoView({ behavior: 'smooth' }), 60);
+      } else {
+        renderView(id);
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const initial = (location.hash || '#home').replace('#', '');
+      if (initial === 'du-an') {
+        renderView('home');
+        setTimeout(() => document.getElementById('du-an')?.scrollIntoView({ behavior: 'smooth' }), 80);
+      } else if (initial && document.getElementById('view-' + initial)) {
+        renderView(initial);
+      }
+      initLightbox();
+    });
+
+    // 2. Lightbox zoom ảnh kiểu VnExpress
+    let lbImages = [];
+    let lbIndex = 0;
+    let lbScale = 1;
+
+    function initLightbox() {
+      document.querySelectorAll('.media-card img').forEach(img => {
+        img.addEventListener('click', () => {
+          const activeView = img.closest('.view') || document;
+          const group = Array.from(activeView.querySelectorAll('.media-card img'));
+          lbImages = group.map(el => ({
+            src: el.currentSrc || el.src,
+            cap: el.closest('.media-card')?.querySelector('.media-cap')?.innerText?.trim() || el.alt || ''
+          }));
+          lbIndex = group.indexOf(img);
+          openLightbox();
+        });
+      });
+    }
+
+    function openLightbox() {
+      const lb = document.getElementById('lightbox');
+      lb.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      showLightboxSlide();
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+      document.body.style.overflow = '';
+      resetZoomLightbox();
+    }
+
+    function showLightboxSlide() {
+      const item = lbImages[lbIndex];
+      if (!item) return;
+      const img = document.getElementById('lb-img');
+      img.src = item.src;
+      img.alt = item.cap;
+      document.getElementById('lb-caption').textContent = item.cap;
+      document.getElementById('lb-counter').textContent = (lbIndex + 1) + ' / ' + lbImages.length;
+      resetZoomLightbox();
+    }
+
+    function navLightbox(step) {
+      if (!lbImages.length) return;
+      lbIndex = (lbIndex + step + lbImages.length) % lbImages.length;
+      showLightboxSlide();
+    }
+
+    function zoomLightbox(delta) {
+      lbScale = Math.min(4, Math.max(1, +(lbScale + delta).toFixed(2)));
+      applyZoom();
+    }
+
+    function resetZoomLightbox() {
+      lbScale = 1;
+      applyZoom();
+    }
+
+    function toggleZoomLightbox(e) {
+      e.stopPropagation();
+      lbScale = lbScale > 1 ? 1 : 2.1;
+      applyZoom();
+    }
+
+    function applyZoom() {
+      const img = document.getElementById('lb-img');
+      img.style.transform = lbScale === 1 ? 'scale(1)' : `scale(${lbScale})`;
+      img.classList.toggle('zoomed', lbScale > 1);
+    }
+
+    document.addEventListener('keydown', e => {
+      const lb = document.getElementById('lightbox');
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowRight') navLightbox(1);
+      else if (e.key === 'ArrowLeft') navLightbox(-1);
+      else if (e.key === '+' || e.key === '=') zoomLightbox(0.35);
+      else if (e.key === '-') zoomLightbox(-0.35);
+    });
+  </script>
 </body></html>
